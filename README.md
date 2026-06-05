@@ -1,75 +1,67 @@
 # Amazon Product Review Sentiment Analysis
 
-A complete, runnable NLP project that predicts whether a product review is
-**positive** or **negative**. Built as a learn-by-reading tutorial — every
-function in `sentiment_analysis.py` is commented like a lesson.
+An end-to-end NLP pipeline that classifies Amazon product reviews as **positive** or **negative** using TF-IDF feature engineering and Logistic Regression.
 
-## What it does
-
-Takes raw review text and runs the full machine-learning pipeline:
-
-```
-raw text  →  cleaning  →  TF-IDF features  →  Logistic Regression  →  evaluation
-```
-
-## Results (from the included run)
+## Results
 
 | Metric | Score |
 |---|---|
-| Accuracy | ~0.90 |
-| ROC-AUC | ~0.93 |
+| Accuracy | 91% |
+| ROC-AUC | 0.913 |
+| Precision (Positive) | 0.91 |
+| Precision (Negative) | 0.91 |
 
-It also prints the words most predictive of each sentiment (model
-interpretability) and saves two charts: `confusion_matrix.png` and
-`roc_curve.png`.
+![Confusion Matrix](results/confusion_matrix.png)
+![ROC Curve](results/roc_curve.png)
 
-## How to run
+## Dataset
+
+Trained on the **Amazon Polarity dataset** — 3.6 million real product reviews labeled positive or negative. A balanced subset of 5,000 reviews is used by default for fast experimentation.
+
+Source: [fancyzhx/amazon_polarity](https://huggingface.co/datasets/fancyzhx/amazon_polarity) on Hugging Face.
+
+## Pipeline
+
+```
+Raw Review Text
+      ↓
+Text Preprocessing (lowercase, remove stopwords)
+      ↓
+TF-IDF Vectorization (unigrams + bigrams)
+      ↓
+Logistic Regression Classifier
+      ↓
+Prediction + Evaluation
+```
+
+## How to Run
 
 ```bash
-pip install scikit-learn pandas numpy matplotlib
+pip install -r requirements.txt
 python sentiment_analysis.py
 ```
 
-Runs in seconds, no internet needed — it generates realistic synthetic
-reviews (with mixed-signal phrasing and 5% label noise so accuracy stays
-believable, never a fake 100%).
+## Project Structure
 
-## Read it in this order
-
-1. `make_dataset()` — where the data comes from
-2. `build_pipeline()` — how text becomes numbers, then the model
-3. `evaluate()` — how we measure success (and why accuracy alone lies)
-4. `main()` — glues it together
-
-## The one sentence to remember
-
-> Convert text to TF-IDF vectors, train a strong simple baseline first, and
-> always report more than accuracy.
-
-## Extensions — make it real
-
-Swap the synthetic data for the **real Amazon Reviews dataset** in ~5 lines.
-Download from Kaggle ("Amazon Product Reviews") or Hugging Face
-(`amazon_polarity`), then replace `make_dataset()` with:
-
-```python
-df = pd.read_csv("amazon_reviews.csv")          # your downloaded file
-df = df.rename(columns={"text": "review", "sentiment": "label"})
-df = df[["review", "label"]].dropna()
+```
+amazon-review-sentiment/
+├── sentiment_analysis.py   # Main pipeline script
+├── requirements.txt        # Dependencies
+├── README.md
+└── results/
+    ├── confusion_matrix.png
+    └── roc_curve.png
 ```
 
-Everything else works unchanged. Further upgrades to mention in your SOP:
+## Key Concepts
 
-- **Bigger model:** swap Logistic Regression for `LinearSVC` or a fine-tuned
-  `DistilBERT` (Hugging Face `transformers`) and compare.
-- **3 classes:** add a "neutral" label for 3-star reviews.
-- **Aspect-based:** detect sentiment per aspect (price, quality, shipping).
-- **Class imbalance:** real review data skews positive — handle with
-  `class_weight="balanced"`.
+- **TF-IDF**: Converts raw text into numerical features. Down-weights common words ("the", "a") and up-weights rare but meaningful words ("terrible", "excellent"). Bigrams capture phrases like "not good" that single words miss.
+- **Logistic Regression**: A linear classifier that learns a weight for each word/phrase. Chosen as a strong, interpretable baseline before reaching for deep learning.
+- **ROC-AUC**: Measures ranking quality independent of classification threshold — more reliable than accuracy on real-world data.
 
-## Talking points for interviews / SOP
+## Extensions
 
-- Why TF-IDF over raw word counts (down-weights common words)
-- Why bigrams matter ("not good" vs "good")
-- Why a confusion matrix beats accuracy on imbalanced data
-- What ROC-AUC measures (ranking quality, threshold-independent)
+- Swap Logistic Regression for `LinearSVC` or fine-tuned `DistilBERT` and compare
+- Add a neutral class for 3-star reviews (3-class classification)
+- Deploy as a web app using Streamlit
+- Apply to other review domains (movies, restaurants, hotels)
